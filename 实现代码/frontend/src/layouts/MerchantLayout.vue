@@ -1,0 +1,218 @@
+<script setup lang="ts">
+import { RouterLink, RouterView, useRouter } from 'vue-router'
+import {
+  ArrowDown,
+  Bell,
+  Box,
+  ChatDotRound,
+  Goods,
+  RefreshLeft,
+  Shop,
+  Tickets,
+  User,
+} from '@element-plus/icons-vue'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+async function handleCommand(command: string) {
+  if (command === 'logout') {
+    await auth.logout()
+    await router.replace('/login')
+  }
+}
+</script>
+
+<template>
+  <div class="merchant-shell">
+    <header class="merchant-header">
+      <div class="header-inner">
+        <div class="brand">
+          <el-icon :size="22"><Shop /></el-icon>
+          <div>
+            <strong>轻食小铺</strong>
+            <span>MERCHANT CONSOLE</span>
+          </div>
+        </div>
+
+        <nav class="main-nav">
+          <RouterLink to="/merchant/orders">
+            <el-icon><Tickets /></el-icon>
+            订单
+          </RouterLink>
+          <RouterLink to="/merchant/after-sales">
+            <el-icon><RefreshLeft /></el-icon>
+            售后
+          </RouterLink>
+          <RouterLink to="/merchant/products">
+            <el-icon><Goods /></el-icon>
+            商品
+          </RouterLink>
+          <RouterLink to="/merchant/inventory">
+            <el-icon><Box /></el-icon>
+            库存
+          </RouterLink>
+          <RouterLink to="/merchant/reviews">
+            <el-icon><ChatDotRound /></el-icon>
+            评价
+          </RouterLink>
+          <RouterLink to="/merchant/shop">
+            <el-icon><Shop /></el-icon>
+            店铺
+          </RouterLink>
+          <RouterLink to="/merchant/messages">
+            <el-icon><Bell /></el-icon>
+            消息
+          </RouterLink>
+        </nav>
+
+        <el-dropdown trigger="click" @command="handleCommand">
+          <span class="user-trigger">
+            <el-icon><User /></el-icon>
+            {{ auth.user?.nickname }}
+            <el-icon><ArrowDown /></el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </header>
+
+    <main class="merchant-main">
+      <RouterView />
+    </main>
+
+    <footer class="merchant-footer">轻量级电商系统 · 商家端 · 仅本店数据</footer>
+  </div>
+</template>
+
+<style scoped>
+.merchant-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(224, 154, 92, 0.08), transparent 28%),
+    var(--paper);
+}
+
+.merchant-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(246, 243, 234, 0.94);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+.header-inner {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 15px 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--brand);
+}
+
+.brand div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand strong {
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.brand span {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.main-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+
+.main-nav a:hover,
+.main-nav a.router-link-active {
+  color: var(--brand);
+  background: #e8f1ee;
+}
+
+.user-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.merchant-main {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  flex: 1;
+  padding: 34px 0 64px;
+}
+
+.merchant-footer {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 22px 0 28px;
+  font-size: 11px;
+  color: #9a9587;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 980px) {
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .main-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .header-inner,
+  .merchant-main,
+  .merchant-footer {
+    width: calc(100% - 28px);
+  }
+
+  .main-nav {
+    display: none;
+  }
+}
+</style>

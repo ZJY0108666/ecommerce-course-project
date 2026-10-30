@@ -1,0 +1,502 @@
+export type Role = 'CONSUMER' | 'MERCHANT' | 'ADMIN'
+
+export interface AuthUser {
+  id: number
+  username: string
+  nickname: string
+  role: Role
+  roleLabel: string
+  shopId: number | null
+}
+
+export interface ApiEnvelope<T> {
+  code: number
+  message: string
+  data: T
+}
+
+export interface RegisterPayload {
+  username: string
+  password: string
+  nickname: string
+  phone?: string
+}
+
+export interface HealthInfo {
+  status: string
+  app: string
+  time: string
+}
+
+export interface PageResult<T> {
+  items: T[]
+  total: number
+  page: number
+  size: number
+}
+
+export interface Category {
+  id: number
+  name: string
+}
+
+export interface ShopInfo {
+  id: number
+  name: string
+  intro: string
+  contact: string
+}
+
+export interface SkuInfo {
+  id: number
+  name: string
+  priceCents: number
+  stock: number
+}
+
+export interface ProductSummary {
+  id: number
+  title: string
+  subtitle: string
+  mainImage: string
+  priceCents: number
+  totalStock: number
+  soldOut: boolean
+  valid: boolean
+  categoryId: number
+  categoryName: string
+}
+
+export interface ProductDetail {
+  id: number
+  title: string
+  subtitle: string
+  description: string
+  mainImage: string
+  categoryId: number
+  categoryName: string
+  shopName: string
+  priceCents: number
+  totalStock: number
+  soldOut: boolean
+  skus: SkuInfo[]
+  averageRating: number
+  reviewCount: number
+}
+
+export interface CartItem {
+  id: number
+  skuId: number
+  spuId: number
+  spuTitle: string
+  skuName: string
+  mainImage: string
+  priceCents: number
+  quantity: number
+  stock: number
+  valid: boolean
+  invalidReason: string | null
+  subtotalCents: number
+}
+
+export interface Address {
+  id: number
+  receiver: string
+  phone: string
+  addressLine: string
+  isDefault: boolean
+}
+
+export interface AddressPayload {
+  receiver: string
+  phone: string
+  addressLine: string
+  isDefault: boolean
+}
+
+export interface Profile {
+  id: number
+  username: string
+  nickname: string
+  phoneMasked: string
+  roleLabel: string
+  shopId: number | null
+}
+
+export type OrderStatus =
+  | 'PENDING_PAYMENT'
+  | 'PENDING_SHIPMENT'
+  | 'PENDING_RECEIPT'
+  | 'COMPLETED'
+  | 'AFTER_SALE'
+  | 'REFUNDED'
+  | 'CANCELLED'
+
+export interface OrderItem {
+  id: number
+  spuId: number
+  skuId: number
+  spuTitle: string
+  skuName: string
+  mainImage: string
+  priceCents: number
+  quantity: number
+  subtotalCents: number
+  reviewed: boolean
+}
+
+export interface Order {
+  orderNo: string
+  status: OrderStatus
+  statusLabel: string
+  totalCents: number
+  receiver: string
+  phone: string
+  addressLine: string
+  logisticsCompany: string | null
+  logisticsNo: string | null
+  createdAt: string
+  paidAt: string | null
+  shippedAt: string | null
+  completedAt: string | null
+  cancelDeadline: string | null
+  autoConfirmDeadline: string | null
+  items: OrderItem[]
+  reviewDeadline: string | null
+  userId: number
+  shopId: number
+}
+
+export interface CreateOrderPayload {
+  addressId: number
+  items: Array<{ skuId: number; quantity: number }>
+  clientRequestId: string
+}
+
+export interface ShipPayload {
+  logisticsCompany: string
+  logisticsNo: string
+}
+
+export type AfterSaleType = 'ONLY_REFUND' | 'RETURN_REFUND' | 'EXCHANGE'
+
+export type AfterSaleStatus =
+  | 'PENDING_MERCHANT_REVIEW'
+  | 'PENDING_BUYER_RETURN'
+  | 'PENDING_MERCHANT_RECEIPT'
+  | 'PENDING_RESHIP'
+  | 'REFUNDING'
+  | 'COMPLETED'
+  | 'REJECTED'
+  | 'CLOSED'
+
+export interface AfterSale {
+  afterSaleNo: string
+  orderNo: string
+  type: AfterSaleType
+  typeLabel: string
+  status: AfterSaleStatus
+  statusLabel: string
+  reason: string
+  refundAmountCents: number
+  preOrderStatus: OrderStatus
+  receiver: string
+  phone: string
+  addressLine: string
+  returnAddress: string | null
+  returnLogisticsCompany: string | null
+  returnLogisticsNo: string | null
+  exchangeSkuId: number | null
+  exchangeSkuName: string | null
+  exchangeQuantity: number | null
+  reshipLogisticsCompany: string | null
+  reshipLogisticsNo: string | null
+  rejectReason: string | null
+  createdAt: string
+  reviewedAt: string | null
+  returnShippedAt: string | null
+  receivedAt: string | null
+  completedAt: string | null
+  closedAt: string | null
+  reviewDeadline: string | null
+  returnDeadline: string | null
+  receiptDeadline: string | null
+  reshipRemindAt: string | null
+  items: OrderItem[]
+}
+
+export interface ApplyAfterSalePayload {
+  type: AfterSaleType
+  reason: string
+}
+
+export interface ReturnLogisticsPayload {
+  logisticsCompany: string
+  logisticsNo: string
+}
+
+export interface ReshipAfterSalePayload {
+  exchangeSkuId: number
+  quantity: number
+  logisticsCompany: string
+  logisticsNo: string
+}
+
+export interface ReviewReply {
+  id: number
+  content: string
+  createdAt: string
+}
+
+export type ReviewReportStatus = 'PENDING' | 'HIDDEN' | 'REJECTED'
+
+export interface Review {
+  id: number
+  orderItemId: number
+  orderNo: string
+  spuId: number
+  spuTitle: string
+  skuName: string
+  mainImage: string
+  reviewerNickname: string
+  rating: number
+  content: string
+  hidden: boolean
+  hiddenReason: string | null
+  createdAt: string
+  reply: ReviewReply | null
+  reportedByMe: boolean
+  canReport: boolean
+  myReportStatus: ReviewReportStatus | null
+  myReportStatusLabel: string | null
+  pendingReportCount: number
+}
+
+export interface ProductReviews {
+  averageRating: number
+  total: number
+  page: number
+  size: number
+  items: Review[]
+}
+
+export interface ReviewReport {
+  id: number
+  reviewId: number
+  spuTitle: string
+  reviewContent: string
+  rating: number
+  reviewerNickname: string
+  reporterNickname: string
+  reason: string
+  status: ReviewReportStatus
+  statusLabel: string
+  handledByName: string | null
+  handleReason: string | null
+  handledAt: string | null
+  createdAt: string
+  reviewHidden: boolean
+  reviewHiddenReason: string | null
+}
+
+export type MessageType = 'ORDER' | 'AFTER_SALE' | 'REVIEW' | 'REPORT' | 'SYSTEM'
+
+export interface Message {
+  id: number
+  type: MessageType
+  typeLabel: string
+  title: string
+  content: string
+  link: string | null
+  read: boolean
+  createdAt: string
+}
+
+export interface MerchantShop {
+  id: number
+  name: string
+  intro: string | null
+  contact: string | null
+  returnAddress: string | null
+}
+
+export interface MerchantSku {
+  id: number
+  name: string
+  priceCents: number
+  stock: number
+  active: boolean
+}
+
+export type SpuStatus = 'ON_SALE' | 'OFF_SALE' | 'FORCED_OFF'
+
+export interface MerchantProductSummary {
+  id: number
+  title: string
+  subtitle: string | null
+  mainImage: string
+  categoryId: number
+  categoryName: string
+  status: SpuStatus
+  statusLabel: string
+  forceOffReason: string | null
+  minPriceCents: number
+  totalStock: number
+  skuCount: number
+  createdAt: string
+}
+
+export interface MerchantProductDetail {
+  id: number
+  title: string
+  subtitle: string | null
+  description: string | null
+  mainImage: string
+  categoryId: number
+  categoryName: string
+  status: SpuStatus
+  statusLabel: string
+  forceOffReason: string | null
+  createdAt: string
+  skus: MerchantSku[]
+}
+
+export interface SaveSkuPayload {
+  id?: number
+  name: string
+  priceCents: number
+  stock: number
+  active: boolean
+}
+
+export interface SaveProductPayload {
+  title: string
+  subtitle?: string
+  description?: string
+  categoryId: number
+  mainImage: string
+  status?: SpuStatus
+  skus: SaveSkuPayload[]
+}
+
+export interface MerchantInventoryItem {
+  skuId: number
+  spuId: number
+  spuTitle: string
+  skuName: string
+  priceCents: number
+  stock: number
+  active: boolean
+  spuStatus: SpuStatus
+  spuStatusLabel: string
+  soldOut: boolean
+}
+
+export type StockChangeSource =
+  | 'MANUAL'
+  | 'PRODUCT_CREATE'
+  | 'PRODUCT_EDIT'
+  | 'ORDER_PAY'
+  | 'AFTER_SALE_RESTORE'
+  | 'EXCHANGE_RESHIP'
+
+export interface StockLog {
+  id: number
+  skuId: number
+  spuId: number
+  spuTitle: string
+  skuName: string
+  beforeStock: number
+  afterStock: number
+  delta: number
+  reason: string
+  source: StockChangeSource
+  sourceLabel: string
+  operatorName: string
+  createdAt: string
+}
+
+export interface MerchantOverview {
+  totalOrders: number
+  pendingShipmentOrders: number
+  pendingReceiptOrders: number
+  completedOrders: number
+  refundedOrders: number
+  activeAfterSales: number
+  totalReviews: number
+  unrepliedReviews: number
+  revenueCents: number
+}
+
+export interface AdminUser {
+  id: number
+  username: string
+  nickname: string
+  phoneMasked: string
+  role: 'CONSUMER' | 'MERCHANT'
+  roleLabel: string
+  status: 'ACTIVE' | 'DISABLED'
+  statusLabel: string
+  statusReason: string | null
+  shopId: number | null
+  createdAt: string
+  statusChangedAt: string | null
+}
+
+export interface AdminCategory {
+  id: number
+  name: string
+  sortOrder: number
+  active: boolean
+  statusLabel: string
+  productCount: number
+}
+
+export interface AdminProduct {
+  id: number
+  shopId: number
+  shopName: string
+  title: string
+  subtitle: string | null
+  mainImage: string
+  categoryId: number
+  categoryName: string
+  status: SpuStatus
+  statusLabel: string
+  forceOffReason: string | null
+  forceOffAt: string | null
+  minPriceCents: number
+  totalStock: number
+  skuCount: number
+  createdAt: string
+}
+
+export interface AdminOverview {
+  consumers: number
+  merchants: number
+  disabledUsers: number
+  productsOnSale: number
+  productsOffSale: number
+  productsForcedOff: number
+  totalOrders: number
+  ordersByStatus: Record<OrderStatus, number>
+  totalAfterSales: number
+  afterSalesByStatus: Record<AfterSaleStatus, number>
+  totalReviews: number
+  hiddenReviews: number
+  pendingReports: number
+  revenueCents: number
+}
+
+export interface OperationLog {
+  id: number
+  operatorId: number
+  operatorName: string
+  action: string
+  actionLabel: string
+  targetType: string
+  targetId: string | null
+  targetName: string | null
+  reason: string | null
+  createdAt: string
+}

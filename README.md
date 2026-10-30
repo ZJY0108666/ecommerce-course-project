@@ -60,3 +60,11 @@ PDF 预览位于 `docs/电商系统需求文档/预览/`，与上述 Word 文件
 - 正式编辑：使用 Word 打开 `docs/电商系统需求文档/` 下的 DOCX。
 - 快速查看：使用 `预览/` 下对应 PDF。
 - 目录为 Word 域；如页码或目录变化，打开后按 `Ctrl+A → F9` 更新整个目录。
+
+## 六、实现代码
+
+课程电商系统的完整实现代码位于 [`实现代码/`](实现代码/)，包含 Vue 3 前端、Spring Boot 后端、MySQL/H2 数据脚本、部署脚本、演示讲稿与各阶段截图。
+
+- 实现说明与演示账号见 [`实现代码/README.md`](实现代码/README.md)
+- 免安装演示包可在实现仓库的 [发行版页面](https://gitee.com/zjy20060108/lightweight-e-commerce-systems/releases) 下载
+
