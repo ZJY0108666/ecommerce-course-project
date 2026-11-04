@@ -96,7 +96,7 @@ async function onReviewSubmitted() {
 
 async function loadAfterSale() {
   if (!order.value) return
-  if (!['PENDING_SHIPMENT', 'COMPLETED', 'AFTER_SALE'].includes(order.value.status)) {
+  if (!['PENDING_SHIPMENT', 'COMPLETED', 'AFTER_SALE', 'REFUNDED'].includes(order.value.status)) {
     afterSale.value = null
     return
   }
@@ -203,6 +203,7 @@ async function confirm() {
           <p class="eyebrow">ORDER DETAIL</p>
           <h1>订单详情</h1>
           <p class="order-no">订单号 {{ order.orderNo }}</p>
+          <p class="order-no">店铺：{{ order.shopName || `#${order.shopId}` }}</p>
         </div>
         <div class="heading-actions">
           <el-tag :type="orderStatusTagType(order.status)" effect="plain" size="large">

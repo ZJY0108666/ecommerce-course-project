@@ -38,10 +38,40 @@ const idsFromQuery = computed(() => {
   return ids.length > 0 ? ids : null
 })
 
+const buyNowSkuId = computed(() => {
+  const raw = route.query.buyNowSkuId
+  const value = typeof raw === 'string' ? Number(raw) : NaN
+  return Number.isFinite(value) ? value : null
+})
+
+const buyNowQuantity = computed(() => {
+  const raw = route.query.buyNowQuantity
+  const value = typeof raw === 'string' ? Number(raw) : NaN
+  return Number.isFinite(value) && value > 0 ? Math.min(99, Math.floor(value)) : null
+})
+
 const selectedItems = computed(() => {
   const ids = idsFromQuery.value
-  return ids ? items.value.filter((item) => ids.includes(item.id)) : items.value
+  const list = ids ? items.value.filter((item) => ids.includes(item.id)) : items.value
+  const buyNowQty = buyNowQuantity.value
+  if (buyNowSkuId.value === null || buyNowQty === null || list.length !== 1) {
+    return list
+  }
+  return list.map((item) =>
+    item.skuId === buyNowSkuId.value
+      ? { ...item, quantity: Math.min(buyNowQty, Math.max(1, item.stock)) }
+      : item,
+  )
 })
+
+const missingSelectedIds = computed(() => {
+  const ids = idsFromQuery.value
+  if (!ids) return []
+  const present = new Set(items.value.map((item) => item.id))
+  return ids.filter((id) => !present.has(id))
+})
+
+const tooManyItems = computed(() => selectedItems.value.length > 20)
 
 const totalCents = computed(() =>
   selectedItems.value.reduce((sum, item) => sum + item.priceCents * item.quantity, 0),
@@ -55,8 +85,19 @@ const selectedAddress = computed(() =>
   addresses.value.find((address) => address.id === selectedAddressId.value),
 )
 
+const mixedShop = computed(
+  () => new Set(selectedItems.value.map((item) => item.shopId)).size > 1,
+)
+const selectedShopName = computed(() => selectedItems.value[0]?.shopName ?? '')
+
 const canSubmit = computed(
-  () => selectedItems.value.length > 0 && selectedAddressId.value !== null && !hasInvalidItem.value,
+  () =>
+    selectedItems.value.length > 0 &&
+    selectedAddressId.value !== null &&
+    !hasInvalidItem.value &&
+    !mixedShop.value &&
+    missingSelectedIds.value.length === 0 &&
+    !tooManyItems.value,
 )
 
 onMounted(load)
@@ -101,6 +142,18 @@ async function submit() {
     ElMessage.warning('存在失效或库存不足的商品，请回购物车调整')
     return
   }
+  if (mixedShop.value) {
+    ElMessage.warning('一笔订单只能结算同一家店铺的商品')
+    return
+  }
+  if (missingSelectedIds.value.length > 0) {
+    ElMessage.warning('部分商品已不在购物车中，请回到购物车重新选择')
+    return
+  }
+  if (tooManyItems.value) {
+    ElMessage.warning('单笔订单最多 20 个商品规格')
+    return
+  }
 
   submitting.value = true
   try {
@@ -116,6 +169,7 @@ async function submit() {
     await router.replace({ name: 'shop-pay', params: { orderNo: order.orderNo } })
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '订单提交失败')
+    await load()
   } finally {
     submitting.value = false
   }
@@ -180,7 +234,9 @@ async function submit() {
             <p class="eyebrow">ITEMS</p>
             <h2>商品清单</h2>
           </div>
-          <span class="item-count">共 {{ selectedItems.length }} 项</span>
+          <span class="item-count">
+            {{ selectedShopName }} · 共 {{ selectedItems.length }} 项
+          </span>
         </div>
 
         <div class="item-list">
@@ -204,6 +260,27 @@ async function submit() {
         </div>
       </section>
 
+      <el-alert
+        v-if="mixedShop"
+        type="error"
+        :closable="false"
+        show-icon
+        title="所选商品来自多家店铺，请回到购物车按店铺分别结算。"
+      />
+      <el-alert
+        v-if="missingSelectedIds.length > 0"
+        type="error"
+        :closable="false"
+        show-icon
+        title="部分商品已不在购物车中，请回到购物车重新选择。"
+      />
+      <el-alert
+        v-if="tooManyItems"
+        type="warning"
+        :closable="false"
+        show-icon
+        title="单笔订单最多 20 个商品规格，请分批结算。"
+      />
       <el-alert
         v-if="hasInvalidItem"
         type="warning"

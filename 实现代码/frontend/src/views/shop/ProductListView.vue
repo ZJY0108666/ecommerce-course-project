@@ -10,6 +10,7 @@ import { dietOptions, goalOptions } from '../../utils/food'
 
 const route = useRoute()
 const router = useRouter()
+const shopId = computed(() => String(route.params.shopId ?? ''))
 
 const categories = ref<Category[]>([])
 const products = ref<ProductSummary[]>([])
@@ -42,8 +43,8 @@ const priceMax = computed(() => queryNumber('maxPrice'))
 const inStock = computed(() => route.query.inStock === '1')
 const goal = computed(() => (typeof route.query.goal === 'string' ? route.query.goal : ''))
 const dietTag = computed(() => (typeof route.query.dietTag === 'string' ? route.query.dietTag : ''))
-const priceMinInput = ref<number | undefined>(priceMin.value)
-const priceMaxInput = ref<number | undefined>(priceMax.value)
+const priceMinInput = ref<number | null | undefined>(priceMin.value)
+const priceMaxInput = ref<number | null | undefined>(priceMax.value)
 const filterDrawerVisible = ref(false)
 
 const hasActiveFilters = computed(() =>
@@ -69,6 +70,7 @@ onMounted(async () => {
 
 watch(
   () => [
+    route.params.shopId,
     route.query.keyword,
     route.query.categoryId,
     route.query.sort,
@@ -88,8 +90,10 @@ watch(
 
 async function load() {
   loading.value = true
+  products.value = []
+  total.value = 0
   try {
-    const result = await fetchProducts({
+    const result = await fetchProducts(shopId.value, {
       keyword: keyword.value || undefined,
       categoryId: categoryId.value,
       sort: sort.value,
@@ -118,7 +122,7 @@ function updateQuery(patch: Record<string, string | undefined>) {
       query[key] = value
     }
   })
-  router.push({ name: 'shop-products', query })
+  router.push({ name: 'shop-products', params: { shopId: shopId.value }, query })
 }
 
 function selectCategory(id?: number) {
@@ -140,18 +144,20 @@ function clearKeyword() {
   updateQuery({ keyword: undefined, page: undefined })
 }
 
+function normalizePrice(value: number | null | undefined): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
 function applyPriceFilter(): boolean {
-  if (
-    priceMinInput.value !== undefined &&
-    priceMaxInput.value !== undefined &&
-    priceMinInput.value > priceMaxInput.value
-  ) {
+  const min = normalizePrice(priceMinInput.value)
+  const max = normalizePrice(priceMaxInput.value)
+  if (min !== undefined && max !== undefined && min > max) {
     ElMessage.warning('最低价不能高于最高价')
     return false
   }
   updateQuery({
-    minPrice: priceMinInput.value === undefined ? undefined : String(priceMinInput.value),
-    maxPrice: priceMaxInput.value === undefined ? undefined : String(priceMaxInput.value),
+    minPrice: min === undefined ? undefined : String(min),
+    maxPrice: max === undefined ? undefined : String(max),
     page: undefined,
   })
   return true
@@ -203,7 +209,7 @@ function clearFilters() {
         <p class="eyebrow">MENU</p>
         <h1>{{ keyword ? `搜索：${keyword}` : '全部商品' }}</h1>
         <p class="heading-sub">
-          {{ total }} 款商品 · 单商家店铺 · 下单后在线支付
+          {{ total }} 款商品 · 多商家平台 · 按店结算
         </p>
       </div>
       <div class="sort-box">

@@ -65,6 +65,9 @@ PDF 预览位于 `docs/电商系统需求文档/预览/`，与上述 Word 文件
 
 课程电商系统的完整实现代码位于 [`实现代码/`](实现代码/)，包含 Vue 3 前端、Spring Boot 后端、MySQL/H2 数据脚本、部署脚本、演示讲稿与各阶段截图。
 
+- **当前为 M9.1 多商家版本**（tag `m9.1`，实现提交 `e4cfb0d`）：消费者多店浏览、商家租户隔离、管理员店铺管理、分组购物车与一单一店结算。
 - 实现说明与演示账号见 [`实现代码/README.md`](实现代码/README.md)
-- 免安装演示包可在实现仓库的 [发行版页面](https://gitee.com/zjy20060108/lightweight-e-commerce-systems/releases) 下载
+- M9 需求/隔离/验收/白盒测试文档见 [`实现代码/docs/m9/`](实现代码/docs/m9/)
+- 本仓库内的发行版文件在 [`实现代码/发行版_M9.1/`](实现代码/发行版_M9.1/)：运行包、源码包、截图包与 SHA256 校验。
+- 原个人实现仓库的发行版页面仍保留：[发行版页面](https://gitee.com/zjy20060108/lightweight-e-commerce-systems/releases)
 

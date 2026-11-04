@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ShoppingCart, Star, StarFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -12,11 +12,14 @@ import { useCartStore } from '../../stores/cart'
 import type { ProductDetail, ProductReviews, Review, SkuInfo } from '../../types'
 import { formatDateTime, formatPrice } from '../../utils/format'
 import { dietLabels, goalLabels, splitTags } from '../../utils/food'
+import { shopProductsPath } from '../../utils/shopRoute'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const cart = useCartStore()
+const shopId = computed(() => String(route.params.shopId ?? ''))
+const productsPath = computed(() => shopProductsPath(shopId.value))
 
 const product = ref<ProductDetail | null>(null)
 const loading = ref(true)
@@ -41,18 +44,24 @@ const canBuy = computed(
 )
 
 onMounted(load)
+watch(() => [route.params.shopId, route.params.id], load)
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    product.value = await fetchProduct(route.params.id as string)
+    product.value = await fetchProduct(shopId.value, route.params.id as string)
     const firstSku = product.value.skus.find((sku) => sku.stock > 0) ?? product.value.skus[0]
     selectedSkuId.value = firstSku?.id ?? null
     quantity.value = 1
-    if (auth.user) {
-      const favorites = await fetchFavorites()
-      favorite.value = favorites.some((item) => item.id === product.value?.id)
+    favorite.value = false
+    if (auth.user?.role === 'CONSUMER') {
+      try {
+        const favorites = await fetchFavorites()
+        favorite.value = favorites.some((item) => item.id === product.value?.id)
+      } catch {
+        // 收藏状态失败不影响商品本身展示
+      }
     }
     await loadReviews(1)
   } catch (e) {
@@ -66,7 +75,7 @@ async function loadReviews(page: number) {
   if (!product.value) return
   reviewsLoading.value = true
   try {
-    reviews.value = await fetchProductReviews(product.value.id, page, REVIEW_PAGE_SIZE)
+    reviews.value = await fetchProductReviews(shopId.value, product.value.id, page, REVIEW_PAGE_SIZE)
     reviewPage.value = page
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '评价加载失败')
@@ -89,7 +98,10 @@ async function report(review: Review) {
     const { value } = await ElMessageBox.prompt('请填写举报原因（300 字以内）', '举报评价', {
       inputType: 'textarea',
       inputPlaceholder: '例如：广告内容、辱骂、与商品无关',
-      inputValidator: (input: string) => (input && input.trim() ? true : '举报原因不能为空'),
+      inputValidator: (input: string) =>
+        input && input.trim()
+          ? input.trim().length <= 300 || '举报原因最多 300 字'
+          : '举报原因不能为空',
       confirmButtonText: '提交举报',
       cancelButtonText: '取消',
     })
@@ -109,17 +121,28 @@ function requireLogin(): boolean {
     router.push({ name: 'login', query: { redirect: route.fullPath } })
     return false
   }
+  if (auth.user.role !== 'CONSUMER') {
+    ElMessage.warning('只有消费者可以购买商品')
+    return false
+  }
   return true
 }
 
 async function add(goCheckout: boolean) {
-  if (!requireLogin() || !currentSku.value) return
+  if (addLoading.value || !requireLogin() || !currentSku.value) return
   addLoading.value = true
   try {
     const item = await addCart(currentSku.value.id, quantity.value)
     await cart.refresh()
     if (goCheckout) {
-      await router.push({ name: 'shop-checkout', query: { ids: String(item.id) } })
+      await router.push({
+        name: 'shop-checkout',
+        query: {
+          ids: String(item.id),
+          buyNowSkuId: String(currentSku.value.id),
+          buyNowQuantity: String(quantity.value),
+        },
+      })
     } else {
       ElMessage.success('已加入购物车')
     }
@@ -173,7 +196,7 @@ function changeQuantity(value: number | undefined) {
     <div v-if="loading" v-loading="loading" class="loading-block"></div>
 
     <el-empty v-else-if="error || !product" :description="error || '商品不存在'">
-      <el-button type="primary" plain @click="router.push('/shop/products')">回到商品列表</el-button>
+      <el-button type="primary" plain @click="router.push(productsPath)">回到商品列表</el-button>
     </el-empty>
 
     <template v-else>
@@ -241,7 +264,7 @@ function changeQuantity(value: number | undefined) {
             >
               立即购买
             </el-button>
-            <el-button size="large" class="buy-button" :disabled="!canBuy" @click="add(false)">
+            <el-button size="large" class="buy-button" :loading="addLoading" :disabled="!canBuy || addLoading" @click="add(false)">
               <el-icon><ShoppingCart /></el-icon>
               加入购物车
             </el-button>
@@ -368,8 +391,8 @@ function changeQuantity(value: number | undefined) {
         <strong>{{ formatPrice(currentSku?.priceCents ?? product.priceCents) }}</strong>
         <span>{{ currentSku ? `已选 ${currentSku.name}` : '请选择规格' }}</span>
       </div>
-      <el-button size="large" :disabled="!canBuy" @click="add(false)">加入购物车</el-button>
-      <el-button type="primary" size="large" :loading="addLoading" :disabled="!canBuy" @click="add(true)">
+      <el-button size="large" :loading="addLoading" :disabled="!canBuy || addLoading" @click="add(false)">加入购物车</el-button>
+      <el-button type="primary" size="large" :loading="addLoading" :disabled="!canBuy || addLoading" @click="add(true)">
         立即购买
       </el-button>
     </div>
