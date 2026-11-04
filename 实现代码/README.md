@@ -4,11 +4,23 @@
 
 需求基线来自课程小组的 PRD / SRS / EC-SPEC。本仓库是实现代码仓库，需求文档在小组仓库 `gitee-99996666/docs/电商系统需求文档/`。
 
+> **代码导航（先看这里）：**
+> 后端入口 [`backend/src/main/java/com/ec/platform/EcApplication.java`](backend/src/main/java/com/ec/platform/EcApplication.java) ·
+> 前端入口 [`frontend/src/main.ts`](frontend/src/main.ts) ·
+> 前端路由 [`frontend/src/router/index.ts`](frontend/src/router/index.ts) ·
+> 消费者页面 [`frontend/src/views/shop/`](frontend/src/views/shop/) ·
+> 商家页面 [`frontend/src/views/merchant/`](frontend/src/views/merchant/) ·
+> 管理员页面 [`frontend/src/views/admin/`](frontend/src/views/admin/) ·
+> 数据库 [`db/schema.sql`](db/schema.sql) ·
+> M9 迁移 [`db/migration-m9.sql`](db/migration-m9.sql) ·
+> M9 文档 [`docs/m9/`](docs/m9/)。
+> 更完整的表格见小组仓库根目录 [`代码地图.md`](../代码地图.md)。
+
 - 课程基线：**41 条 FR（39 Must + 2 Should）**、19 个用例、订单 7 状态、售后 8 状态、22 个页面；M9 多商家作为增量扩展，不推翻原基线。
 - 产品化扩展：**M6—M9** 今日菜单、午餐订阅与订阅预留、AI 店长、顾客分层、H5/PWA，以及多店铺/租户隔离；说明见 `docs/m7/course-extension.md` 与 `docs/m9/`。
 - 质量：**70 项后端测试**（64 项基线 + 6 项 M9 多店测试）、15 项前端单测、M1—M3 三套冒烟、36 个布局检查页面/视口、按钮/交互/边界/旅程审计。
 - M9 需求与隔离设计：`docs/m9/README.md`、`docs/m9/01-多商家需求与隔离设计.md`、`docs/m9/02-变更影响与追溯分析.md`、`docs/m9/03-验收与测试矩阵.md`。
-- 按钮白盒测试：`docs/m9/04-按钮白盒测试报告.md`（36 页/298 按钮，含已修复项与非阻断待办）。
+- 按钮白盒测试：`docs/m9/04-按钮白盒测试报告.md`（36 页/307 按钮，含已修复项与非阻断待办）。
 
 ## 产品预览
 
