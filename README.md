@@ -68,7 +68,7 @@ PDF 预览位于 `docs/电商系统需求文档/预览/`，与 01—03 Word 文�
 
 **免安装运行包（约 93MB，为避免仓库过大未放入 git）：**
 
-请从 Gitee Releases `m10.1` 或课程最终提交包获取 `电商系统_Gitee下载版_M10.1.zip`；解压后双击 `启动演示.bat`，脚本会等 `http://127.0.0.1:8090/api/health` 就绪后再自动打开浏览器（也可手动访问 <http://127.0.0.1:8090/>）。运行包 SHA256 见 `发行版/M10.1/SHA256SUMS.txt`。
+请从 Gitee Releases `m10.1` 或课程最终提交包获取 `ec-platform_M10.1_gitee-download.zip`（本地归档名为 `电商系统_Gitee下载版_M10.1.zip`）；解压后双击 `启动演示.bat`，脚本会等 `http://127.0.0.1:8090/api/health` 就绪后再自动打开浏览器（也可手动访问 <http://127.0.0.1:8090/>）。运行包 SHA256 见 `发行版/M10.1/SHA256SUMS.txt`。
 
 **源码运行（需要 Java 21 + MySQL，或使用 H2 dev）：**
 
