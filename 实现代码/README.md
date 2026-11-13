@@ -1,26 +1,27 @@
-# 轻量级电商系统（M9 多商家）
+# 轻量级电商系统（M10.1 多商家 + 健康增量）
 
 多商家轻食电商平台：消费者、商家、管理员三角色，覆盖多店铺浏览、购物车按店分组、一单一店结算、模拟支付、发货、收货、三种售后、评价、回复、举报与平台治理。商家后台按登录态店铺严格隔离。
 
 需求基线来自课程小组的 PRD / SRS / EC-SPEC。本仓库是实现代码仓库，需求文档在小组仓库 `gitee-99996666/docs/电商系统需求文档/`。
 
-> **代码导航（先看这里）：**
-> 后端入口 [`backend/src/main/java/com/ec/platform/EcApplication.java`](backend/src/main/java/com/ec/platform/EcApplication.java) ·
-> 前端入口 [`frontend/src/main.ts`](frontend/src/main.ts) ·
-> 前端路由 [`frontend/src/router/index.ts`](frontend/src/router/index.ts) ·
-> 消费者页面 [`frontend/src/views/shop/`](frontend/src/views/shop/) ·
-> 商家页面 [`frontend/src/views/merchant/`](frontend/src/views/merchant/) ·
-> 管理员页面 [`frontend/src/views/admin/`](frontend/src/views/admin/) ·
-> 数据库 [`db/schema.sql`](db/schema.sql) ·
-> M9 迁移 [`db/migration-m9.sql`](db/migration-m9.sql) ·
-> M9 文档 [`docs/m9/`](docs/m9/)。
-> 更完整的表格见小组仓库根目录 [`代码地图.md`](../代码地图.md)。
-
 - 课程基线：**41 条 FR（39 Must + 2 Should）**、19 个用例、订单 7 状态、售后 8 状态、22 个页面；M9 多商家作为增量扩展，不推翻原基线。
 - 产品化扩展：**M6—M9** 今日菜单、午餐订阅与订阅预留、AI 店长、顾客分层、H5/PWA，以及多店铺/租户隔离；说明见 `docs/m7/course-extension.md` 与 `docs/m9/`。
-- 质量：**70 项后端测试**（64 项基线 + 6 项 M9 多店测试）、15 项前端单测、M1—M3 三套冒烟、36 个布局检查页面/视口、按钮/交互/边界/旅程审计。
+- **M10 增量**：消费者健康档案、AI 营养师（规则推荐 + AI 文案润色）、评价晒图；说明见 `docs/m10/`。
+- 质量：**73 项后端测试**（64 项基线 + 6 项 M9 多店 + 3 项 M10）、15 项前端单测、M1—M3 与 M10 冒烟、36 个布局检查页面/视口、按钮/交互/边界/旅程审计。
 - M9 需求与隔离设计：`docs/m9/README.md`、`docs/m9/01-多商家需求与隔离设计.md`、`docs/m9/02-变更影响与追溯分析.md`、`docs/m9/03-验收与测试矩阵.md`。
 - 按钮白盒测试：`docs/m9/04-按钮白盒测试报告.md`（36 页/307 按钮，含已修复项与非阻断待办）。
+
+## 快速入口
+
+| 内容 | 位置 |
+|---|---|
+| **代码地图（先看这里）** | [`代码地图.md`](代码地图.md) |
+| 后端代码 | [`backend/`](backend/)（[backend/README.md](backend/README.md)） |
+| 前端代码 | [`frontend/`](frontend/)（[frontend/README.md](frontend/README.md)） |
+| 数据库/迁移 | [`db/schema.sql`](db/schema.sql)、[`db/migration-m9.sql`](db/migration-m9.sql)、[`db/migration-m10.sql`](db/migration-m10.sql) |
+| M9 需求/验收/白盒 | [`docs/m9/`](docs/m9/) |
+| M10 健康档案 / AI 营养师 / 评价晒图 | [`docs/m10/`](docs/m10/) |
+| 一键启动 | [`start.bat`](start.bat) |
 
 ## 产品预览
 
@@ -64,19 +65,31 @@
 - **今日菜单/订阅**：`daily_menus` 按 `(shop_id, menu_date)` 唯一；订阅预留显式按店汇总；公开评价按店铺维度访问。
 - **兼容**：旧单店公开 GET API/URL 指向默认营业中店铺；管理员创建商家接口是有意破坏性变更（必须带 `shopId`）。
 - **数据库**：已有 M8 MySQL 库执行 `db/migration-m9.sql`；H2 开发库建议重置后重新播种。M9 迁移已在临时 MySQL 库和本机 `ec_platform`（迁移前已备份）验证通过。完整规则见 `docs/m9/`。
-- **发版状态**：M9 本地交付物已构建并实测：`Desktop/电商系统_Gitee下载版_M9.0.zip`（95MB，内置裁剪 JRE）、源码包 23MB、截图包 1.5MB；尚未上传 Gitee 发行版。M8 的 Gitee 运行包仍保留。
+- **发版状态**：M10.1 已发布到个人 Gitee 发行版 `m10.1`（运行包、源码包、截图包、SHA256）；运行包启动脚本改为轮询 `/api/health` 就绪后再打开浏览器，修复首次启动打开空白页的问题。组仓库 `zhashutiaoya/99996666` 同步 M10.1 源码与发行物，运行包不入 git。
 
-## 下载即用（M9 本地包）
+## M10 增量：健康档案、AI 营养师与评价晒图
 
-M9 本地交付物（2026-11-04 构建，尚未上传 Gitee 发行版）：
+| 健康档案 | AI 营养师 |
+| --- | --- |
+| ![健康档案](docs/m10/m10-health-profile.png) | ![AI 营养师](docs/m10/m10-nutritionist.png) |
+| 订单评价晒图 | 商品详情买家秀 |
+| ![订单评价](docs/m10/m10-order-review.png) | ![商品买家秀](docs/m10/m10-product-review.png) |
 
-1. 解压 `Desktop/电商系统_Gitee下载版_M9.0.zip`（95MB，内置裁剪 JRE，无需安装 Java/MySQL/Node）
-2. 双击 `启动演示.bat`，浏览器访问 <http://127.0.0.1:8090/>
-3. 源码包：`Desktop/轻量级电商系统_M9.0_源码_20261104.zip`（23MB）；截图包：`Desktop/电商系统_M9.0_截图.zip`（1.5MB）
+- **健康档案**：身高、体重、目标、过敏原、饮食偏好；自动计算 BMI 与每日/午餐热量、蛋白目标。
+- **AI 营养师**：从当日菜单中按目标排序、严格避开过敏原、控制午餐热量，给出 1—3 个菜品和推荐理由；支持追问，可一键加购。默认规则推荐，配置 `EC_AI_*` 后由模型在给定菜单范围内润色。
+- **评价晒图**：每笔评价最多 3 张实拍（≤2MB/张），商品详情、订单详情、我的评价、商家与管理员评价五处展示。
+- **数据库**：已有 MySQL 库执行 `db/migration-m10.sql`（新增 `health_profiles` 表与 `reviews.images` 列），再启动后端。
+- **验证**：新增 `M10NutritionReviewIntegrationTest`（3 项）与 `npm run smoke:m10` 浏览器冒烟；健康档案、过敏原过滤、晒图三端展示均实测通过。
+
+## 下载即用（M10.1 发行版）
+
+1. 从 Gitee 发行版 `m10.1` 下载 `ec-platform_M10.1_gitee-download.zip`（约 93MB，内置裁剪 JRE，无需安装 Java/MySQL/Node）
+2. 解压后双击 `启动演示.bat`；脚本会等 `/api/health` 就绪后再自动打开浏览器，也可以手动访问 <http://127.0.0.1:8090/>
+3. 源码包 `ec-platform_M10.1_source.zip`；截图包 `ec-platform_M10.1_screenshots.zip`；SHA256 见发行版附件与 `发行版/M10.1/SHA256SUMS.txt`
 
 演示账号：`consumer / Consumer@123`、`merchant / Merchant@123`（轻食小铺）、`merchant2 / Merchant@123`（暖谷食堂）、`admin / Admin@123`。
 
-> M8 的历史 Gitee 发行版 `v1.2.0.product-mvp` 仍保留，可回退使用。M9 本地包是两店种子；每个人在本机运行一份，数据互不相通。
+> 运行包为两店 + M10 健康增量种子；首次启动约 5—15 秒。每个人在本机运行一份，数据互不相通。M9.1 及更早发行版仍在 Gitee Releases 保留。
 
 ## 技术栈
 
@@ -89,14 +102,14 @@ M9 本地交付物（2026-11-04 构建，尚未上传 Gitee 发行版）：
 
 | 项目 | 结果 |
 | --- | --- |
-| 后端测试 | 70 项全部通过（64 项基线 + 6 项 M9 多店隔离） |
+| 后端测试 | 73 项全部通过（64 项基线 + 6 项 M9 多店隔离 + 3 项 M10） |
 | 前端单测 | 15 项全部通过（Vitest） |
-| 冒烟 | `smoke:m1` / `m2` / `m3` 共 21 个检查点 |
+| 冒烟 | `smoke:m1` / `m2` / `m3` 共 21 个检查点；`smoke:m10` 覆盖健康档案、营养师、晒图 |
 | 布局 | 16 个条目 / 36 个视口运行，0 横向溢出、0 控制台错误 |
 | 审计 | 按钮 34 页、交互 65 项、边界 10 项、旅程 9 项通过 |
 | 数据库 | MySQL M8→M9 迁移 + `ddl-auto=validate` 实测通过 |
 | PWA | Service Worker active，离线应用壳可打开 |
-| 运行包 | M9 本地包 8090 解压启动、两家店/API 实测通过 |
+| 运行包 | M10.1 8090 打包态：M10 冒烟 + M1—M3 回归、两家店隔离、晒图/营养师实测通过 |
 
 ## 目录
 
